@@ -1,20 +1,36 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from "react";
+import { Provider } from "react-redux";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { store } from "./store";
+import MonthChecker from "./components/MonthChecker";
+import AppNavigator from "./navigation/AppNavigator";
+import ErrorBoundary from "./components/ErrorBoundary";
 
+/**
+ * Root App Component
+ *
+ * STRUCTURE:
+ * - Provider wraps everything (gives Redux access to all children)
+ * - MonthChecker runs on mount (detects month changes)
+ * - AppNavigator provides bottom tab navigation
+ *
+ * WHY THIS ORDER:
+ * 1. Provider MUST be outermost (provides store to children)
+ * 2. MonthChecker runs first (ensures data integrity)
+ * 3. AppNavigator handles screen navigation
+ */
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <Provider store={store}>
+        {/* Auto-check if month changed on app startup */}
+        <MonthChecker />
+
+        {/* Navigation with bottom tabs */}
+        <ErrorBoundary>
+          <AppNavigator />
+        </ErrorBoundary>
+      </Provider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
